@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "calcslive": {
+      "command": "node",
+      "args": [
+        "C:/E3d/E3dProjs/2025/25050-calcslive-mcp-server/dist/index.js"
+      ],
+      "env": {
+        "CALCSLIVE_API_KEY": "your-mcp-api-key-here",
+        "CALCSLIVE_API_URL": "https://www.calcs.live"
+      }
+    }
+  }
+}
