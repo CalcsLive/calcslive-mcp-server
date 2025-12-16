@@ -98,15 +98,69 @@ In Claude Desktop, you should see the CalcsLive tools available. Try asking:
 
 > "What CalcsLive tools do you have available?"
 
-Claude should list `calcslive_calculate` and `calcslive_validate`.
+Claude should list `calcslive_run_script`, `calcslive_calculate`, and `calcslive_validate`.
 
 ---
 
 ## 🛠️ Available Tools
 
+### `calcslive_run_script` ⭐ NEW
+
+Run stateless unit-aware calculations from Physical Quantity (PQ) script definitions. No article creation needed - fully stateless and on-the-fly.
+
+**Example Usage**:
+```
+User: "Calculate the area of a circle with radius 5 cm in mm²"
+
+AI uses: calcslive_run_script
+- pqs: [
+    {
+      sym: "r",
+      description: "radius",
+      value: 5,
+      unit: "cm"
+    },
+    {
+      sym: "A",
+      description: "circle area",
+      expression: "pi * r^2",
+      unit: "cm²"
+    }
+  ]
+- outputs: {
+    A: { unit: "mm²" }
+  }
+```
+
+**Response**:
+```
+Calculation completed with 1 output
+
+Results:
+• circle area (A): 7853.982 mm² = pi * r^2
+
+Detailed calculation:
+{
+  "inputs": {
+    "r": { "value": 5, "unit": "cm", "baseValue": 0.05, "baseUnit": "m" }
+  },
+  "outputs": {
+    "A": { "value": 7853.982, "unit": "mm²", "baseValue": 0.007854, "baseUnit": "m²" }
+  }
+}
+```
+
+**Key Features**:
+- ✅ No article creation required (stateless)
+- ✅ Define calculations on-the-fly with PQ JSON
+- ✅ Supports Greek letters (α, β, η, ρ, etc.)
+- ✅ Automatic dependency resolution
+- ✅ Unit conversion for inputs and outputs
+- ✅ Mathematical expressions with MathJS
+
 ### `calcslive_calculate`
 
-Perform unit-aware calculations using CalcsLive articles.
+Perform unit-aware calculations using existing CalcsLive articles.
 
 **Example Usage**:
 ```
