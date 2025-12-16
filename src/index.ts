@@ -95,6 +95,77 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
         }
       },
       {
+        name: "calcslive_run_script",
+        description: "Run stateless unit-aware calculations from Physical Quantity (PQ) script definitions. Define inputs and outputs as PQ objects with symbols, values, units, and expressions. No article creation needed - fully stateless. Automatically handles unit conversions, dependency graphs, and Greek letters. Example: Calculate circle area from radius using expression 'pi * r^2'.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            pqs: {
+              type: "array",
+              description: "Array of Physical Quantity definitions. Each PQ can be an input (with value) or output (with expression).",
+              items: {
+                type: "object",
+                properties: {
+                  sym: {
+                    type: "string",
+                    description: "Symbol name for this PQ (e.g., 'r', 'v', 'A'). Supports Greek letters (α, β, η, ρ, etc.)."
+                  },
+                  description: {
+                    type: "string",
+                    description: "Human-readable description (e.g., 'radius', 'velocity', 'area')"
+                  },
+                  value: {
+                    type: "number",
+                    description: "Numeric value for input PQs. Omit for calculated outputs."
+                  },
+                  unit: {
+                    type: "string",
+                    description: "Unit (e.g., 'm', 'kg', 'kW'). Supports superscript (m³) and caret (m^3) notation."
+                  },
+                  expression: {
+                    type: "string",
+                    description: "Mathematical expression for calculated PQs (e.g., 'pi * r^2', 'v / t'). References other PQ symbols."
+                  },
+                  calcId: {
+                    type: "string",
+                    description: "Optional namespace for multi-calculation contexts (default: 'CA0')"
+                  },
+                  decimalPlaces: {
+                    type: "number",
+                    description: "Decimal places for display (default: 3)"
+                  }
+                },
+                required: ["sym", "unit"]
+              },
+              minItems: 1
+            },
+            inputs: {
+              type: "object",
+              description: "Optional: Override input PQ values. Example: {r: {value: 5, unit: 'cm'}}",
+              additionalProperties: {
+                type: "object",
+                properties: {
+                  value: { type: "number" },
+                  unit: { type: "string" }
+                },
+                required: ["value", "unit"]
+              }
+            },
+            outputs: {
+              type: "object",
+              description: "Optional: Specify output unit preferences. Example: {A: {unit: 'mm²'}}",
+              additionalProperties: {
+                type: "object",
+                properties: {
+                  unit: { type: "string" }
+                }
+              }
+            }
+          },
+          required: ["pqs"]
+        }
+      },
+      {
         name: "calcslive_validate",
         description: "Discover available inputs and outputs for a calculation article. Use this before calculate to understand what parameters are available and their units. Returns article metadata including all input/output PQs with descriptions, units, and available unit options.",
         inputSchema: {
@@ -155,6 +226,57 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           {
             type: "text",
             text: `Error performing calculation: ${error.message}`,
+          },
+        ],
+        isError: true,
+      };
+    }
+  }
+
+  if (request.params.name === "calcslive_run_script") {
+    const { pqs, inputs = {}, outputs = {} } = request.params.arguments as any;
+
+    try {
+      const response = await fetch(`${CALCSLIVE_API_BASE}/api/v1/articles/execute-calc`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          apiKey: API_KEY,
+          pqs,
+          inputs,
+          outputs
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json() as any;
+        throw new Error(errorData.error?.message || `API error: ${response.status}`);
+      }
+
+      const result = await response.json() as any;
+
+      // Format response for MCP - use humanReadable for better AI consumption
+      const humanReadable = result.data.humanReadable;
+      const calculation = result.data.calculation;
+
+      return {
+        content: [
+          {
+            type: "text",
+            text: `${humanReadable.summary}\n\nResults:\n${humanReadable.results.map((r: any) =>
+              `• ${r.description} (${r.symbol}): ${r.result}${r.expression ? ` = ${r.expression}` : ''}`
+            ).join('\n')}\n\nDetailed calculation:\n${JSON.stringify(calculation, null, 2)}`,
+          },
+        ],
+      };
+    } catch (error: any) {
+      return {
+        content: [
+          {
+            type: "text",
+            text: `Error running script calculation: ${error.message}`,
           },
         ],
         isError: true,
