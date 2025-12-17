@@ -237,7 +237,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     const { pqs, inputs = {}, outputs = {} } = request.params.arguments as any;
 
     try {
-      const response = await fetch(`${CALCSLIVE_API_BASE}/api/v1/articles/execute-calc`, {
+      const response = await fetch(`${CALCSLIVE_API_BASE}/api/v1/articles/uac-script/run`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
