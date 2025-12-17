@@ -48,7 +48,7 @@ AI automatically handles the unit-aware calculation: P = ρ × g × H × Q × η
 ### 1. Install Dependencies
 
 ```bash
-cd C:/E3d/E3dProjs/2025/25050-calcslive-mcp-server
+cd /path/to/calcslive-mcp-server
 npm install
 ```
 
@@ -75,7 +75,7 @@ Edit your Claude Desktop configuration file:
     "calcslive": {
       "command": "node",
       "args": [
-        "C:/E3d/E3dProjs/2025/25050-calcslive-mcp-server/dist/index.js"
+        "/absolute/path/to/calcslive-mcp-server/dist/index.js"
       ],
       "env": {
         "CALCSLIVE_API_KEY": "your-mcp-api-key-here",
@@ -86,7 +86,9 @@ Edit your Claude Desktop configuration file:
 }
 ```
 
-**Important**: Replace `your-mcp-api-key-here` with your actual MCP API key from CalcsLive!
+**Important**:
+- Replace `/absolute/path/to/calcslive-mcp-server` with your actual installation path
+- Replace `your-mcp-api-key-here` with your actual MCP API key from CalcsLive
 
 ### 4. Restart Claude Desktop
 
@@ -99,6 +101,60 @@ In Claude Desktop, you should see the CalcsLive tools available. Try asking:
 > "What CalcsLive tools do you have available?"
 
 Claude should list `calcslive_run_script`, `calcslive_calculate`, and `calcslive_validate`.
+
+---
+
+## 🔧 Claude Code (VS Code Extension) Setup
+
+If you're using Claude Code in VS Code, use the Claude CLI for easier configuration:
+
+### 1. Install and Build
+
+```bash
+cd /path/to/calcslive-mcp-server
+npm install
+npm run build
+```
+
+### 2. Add MCP Server via Claude CLI
+
+Use the `claude mcp add` command with stdio transport:
+
+**Linux/macOS**:
+```bash
+claude mcp add --transport stdio calcslive \
+  --env CALCSLIVE_API_KEY=your-mcp-api-key-here \
+  --env CALCSLIVE_API_URL=https://www.calcs.live \
+  -- node /absolute/path/to/calcslive-mcp-server/dist/index.js
+```
+
+**Windows PowerShell**:
+```powershell
+claude mcp add --transport stdio calcslive `
+  --env CALCSLIVE_API_KEY=your-mcp-api-key-here `
+  --env CALCSLIVE_API_URL=https://www.calcs.live `
+  -- node C:\absolute\path\to\calcslive-mcp-server\dist\index.js
+```
+
+**Important Notes**:
+- Replace `/absolute/path/to/calcslive-mcp-server` (or `C:\absolute\path\to\...` on Windows) with your actual installation path
+- Replace `your-mcp-api-key-here` with your actual API key
+- Use absolute path to `dist/index.js` (required by MCP)
+- The `--` before `node` is required to separate MCP options from the command
+- For local development, use `CALCSLIVE_API_URL=http://localhost:3000`
+
+### 3. Verify in VS Code
+
+Restart your VS Code window or reload Claude Code extension. The CalcsLive MCP tools should now be available to Claude Code AI.
+
+**Test it**:
+> "Calculate the torque for a 2 HP motor running at 100 rpm"
+
+Claude Code should use the `calcslive_run_script` tool to perform the calculation.
+
+### Alternative: Manual Configuration
+
+If Claude CLI is not available, you can manually edit the Claude Code MCP configuration file, but the CLI method is **strongly recommended** for reliability.
 
 ---
 

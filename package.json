@@ -1,16 +1,25 @@
 {
   "name": "@calcslive/mcp-server",
   "version": "1.0.0",
-  "description": "CalcsLive MCP server for AI agents - enables unit-aware engineering calculations via Model Context Protocol",
+  "description": "CalcsLive MCP server for AI agents - enables accurate unit-aware engineering calculations via Model Context Protocol",
   "type": "module",
   "main": "dist/index.js",
+  "types": "dist/index.d.ts",
   "bin": {
     "calcslive-mcp": "dist/index.js"
   },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE",
+    "examples"
+  ],
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch",
-    "start": "node dist/index.js"
+    "start": "node dist/index.js",
+    "prepublishOnly": "npm run build"
   },
   "keywords": [
     "mcp",
@@ -18,16 +27,26 @@
     "calcslive",
     "engineering",
     "calculations",
+    "unit-aware",
+    "unit-aware-calculations",
     "unit-conversion",
     "ai-agent",
-    "claude"
+    "claude",
+    "anthropic",
+    "physics",
+    "mathematics",
+    "scientific-computing"
   ],
   "author": "CalcsLive",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/calcslive/mcp-server.git"
+    "url": "https://github.com/CalcsLive/calcslive-mcp-server.git"
   },
+  "bugs": {
+    "url": "https://github.com/CalcsLive/calcslive-mcp-server/issues"
+  },
+  "homepage": "https://github.com/CalcsLive/calcslive-mcp-server#readme",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^0.5.0",
     "dotenv": "^17.2.3"
