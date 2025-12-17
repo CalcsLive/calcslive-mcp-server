@@ -122,25 +122,27 @@ Use the `claude mcp add` command with stdio transport:
 
 **Linux/macOS**:
 ```bash
-claude mcp add --transport stdio calcslive \
+claude mcp add --scope user --transport stdio calcslive node \
   --env CALCSLIVE_API_KEY=your-mcp-api-key-here \
   --env CALCSLIVE_API_URL=https://www.calcs.live \
-  -- node /absolute/path/to/calcslive-mcp-server/dist/index.js
+  -- /absolute/path/to/calcslive-mcp-server/dist/index.js
 ```
 
 **Windows PowerShell**:
 ```powershell
-claude mcp add --transport stdio calcslive `
+claude mcp add --scope user --transport stdio calcslive node `
   --env CALCSLIVE_API_KEY=your-mcp-api-key-here `
   --env CALCSLIVE_API_URL=https://www.calcs.live `
-  -- node C:\absolute\path\to\calcslive-mcp-server\dist\index.js
+  -- C:\absolute\path\to\calcslive-mcp-server\dist\index.js
 ```
 
 **Important Notes**:
+- **`--scope user`**: Makes MCP available in **all VS Code windows** (recommended for global access)
+  - Without `--scope user`, MCP only works in the current project directory
+  - Alternative scopes: `local` (project-specific), `project` (shared in team)
+- **Command structure**: `calcslive node` where `node` is the command and path comes after `--`
 - Replace `/absolute/path/to/calcslive-mcp-server` (or `C:\absolute\path\to\...` on Windows) with your actual installation path
-- Replace `your-mcp-api-key-here` with your actual API key
-- Use absolute path to `dist/index.js` (required by MCP)
-- The `--` before `node` is required to separate MCP options from the command
+- Replace `your-mcp-api-key-here` with your actual API key from [CalcsLive API Keys](https://www.calcs.live/account/api-keys)
 - For local development, use `CALCSLIVE_API_URL=http://localhost:3000`
 
 ### 3. Verify in VS Code
@@ -450,7 +452,7 @@ You can configure separate MCP servers for different projects:
 - **MCP Documentation**: [modelcontextprotocol.io](https://modelcontextprotocol.io)
 - **Units Reference**: [calcs.live/help/units-reference](https://www.calcs.live/help/units-reference)
 - **API Integration Guide**: [calcs.live/help/api-integration](https://www.calcs.live/help/api-integration)
-- **Create Calculations**: [calcs.live/editor](https://www.calcs.live/editor)
+- **Create Calculations**: [calcs.live/editor/new](https://www.calcs.live/editor/new)
 
 ---
 
@@ -470,7 +472,7 @@ MIT License - See LICENSE file for details
 
 ## 🚀 What's Next?
 
-1. **Create Custom Calculations**: Build your own calculation articles at [calcs.live/editor](https://www.calcs.live/editor)
+1. **Create Custom Calculations**: Build your own calculation articles at [calcs.live/editor/new](https://www.calcs.live/editor/new)
 2. **Explore Unit Categories**: Browse 75+ categories at [Units Reference](https://www.calcs.live/help/units-reference)
 3. **Upgrade for More**: [Premium plans](https://www.calcs.live/pricing) unlock unlimited calculations
 4. **Share & Collaborate**: Make calculations public for others to use via MCP
